@@ -39,6 +39,7 @@ type BenchmarkConfig = {
   dev?: boolean;
   rootFile?: string;
   leafFile?: string;
+  readySelector?: string;
 };
 
 type DevServerResult = {
@@ -513,7 +514,7 @@ async function runDevBenchmark(
   });
 
   // wait for render element
-  await page.waitForSelector('#root > *', {
+  await page.waitForSelector(config.readySelector ?? '#root > *', {
     timeout: PAGE_TIMEOUT,
   });
   const loadTime = Date.now() - start;
@@ -664,7 +665,7 @@ async function runHotStartBenchmark(
   });
 
   // wait for render element
-  await page.waitForSelector('#root > *', {
+  await page.waitForSelector(config.readySelector ?? '#root > *', {
     timeout: PAGE_TIMEOUT,
   });
   const loadTime = Date.now() - start;

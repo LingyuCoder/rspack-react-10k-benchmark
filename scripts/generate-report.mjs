@@ -2,9 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { artifactsDir, getBenchmarkCase } from '../shared/constants.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
-const ARTIFACTS_DIR = path.join(ROOT, 'artifacts');
+const ARTIFACTS_DIR = path.join(ROOT, artifactsDir);
 const INPUT_JSON = path.join(ARTIFACTS_DIR, 'run-samples.json');
 const META_JSON = path.join(ARTIFACTS_DIR, 'run-meta.json');
 const OUTPUT_JSON = path.join(ARTIFACTS_DIR, 'report.json');
@@ -138,7 +140,7 @@ export function createMarkdownReport(reportData) {
   });
 
   return [
-    '# Rspack React-10k Benchmark Report',
+    `# Rspack ${getBenchmarkCase(meta.case).title} Benchmark Report`,
     '',
     `Samples per version: **${meta.samples_per_version}**`,
     `Benchmark measured runs per sample: **${meta.benchmark_run_times}**`,

@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { artifactsDir, caseName } from '../shared/constants.mjs';
 import {
   VERSION_MATRIX,
   getSelectedScenarios,
@@ -11,8 +12,8 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
-const CASE_DIR = path.join(ROOT, 'cases/react-10k');
-const ARTIFACTS_DIR = path.join(ROOT, 'artifacts');
+const CASE_DIR = path.join(ROOT, 'cases', caseName);
+const ARTIFACTS_DIR = path.join(ROOT, artifactsDir);
 const RUN_META_JSON = path.join(ARTIFACTS_DIR, 'run-meta.json');
 const SHELL = process.env.SHELL || '/bin/bash';
 export const DEFAULT_SAMPLES_PER_VERSION = 1;
@@ -163,6 +164,7 @@ function writeRunMeta(scenarios, versionLabels, sampleCount, benchmarkRunTimes, 
     RUN_META_JSON,
     JSON.stringify(
       {
+        case: caseName,
         samples_per_version: sampleCount,
         benchmark_run_times: benchmarkRunTimes,
         benchmark_warmup_times: benchmarkWarmupTimes,
@@ -215,7 +217,7 @@ function main() {
       for (let run = 1; run <= sampleCount; run += 1) {
         console.log(`Running ${version.label} sample ${run}/${sampleCount}`);
         const stdout = runShell(
-          `npx -y -p node@24.14.1 -c 'CASE=react-10k TOOLS=rspack RSPACK_CACHE_MODE=${scenario.cacheMode} BENCHMARK_DEV=${scenario.measureDev ? '1' : '0'} BENCHMARK_HMR=${scenario.measureHmr ? '1' : '0'} BENCHMARK_BUILD_WITH_CACHE=${scenario.measureBuildWithCache ? '1' : '0'} RUN_TIMES=${benchmarkRunTimes} WARMUP_TIMES=${benchmarkWarmupTimes} corepack pnpm benchmark'`,
+          `npx -y -p node@24.14.1 -c 'CASE=${caseName} TOOLS=rspack RSPACK_CACHE_MODE=${scenario.cacheMode} BENCHMARK_DEV=${scenario.measureDev ? '1' : '0'} BENCHMARK_HMR=${scenario.measureHmr ? '1' : '0'} BENCHMARK_BUILD_WITH_CACHE=${scenario.measureBuildWithCache ? '1' : '0'} RUN_TIMES=${benchmarkRunTimes} WARMUP_TIMES=${benchmarkWarmupTimes} corepack pnpm benchmark'`,
         );
         const metrics = parseRunMetrics(stdout, version.toolName);
         const displayLabel = createVersionDisplayLabel(version, metrics.rspack_version);

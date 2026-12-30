@@ -150,3 +150,23 @@ test('markdown report keeps summary sections without detailed sample tables', ()
   assert.doesNotMatch(markdown, /Startup With Cache Median/);
   assert.match(markdown, /\| Version \| Build Median \(ms\) \| Build With Persistent Cache Median \(ms\) \| Output Size Median \(kB\) \|/);
 });
+
+test('Dashboard uses the same report format as legacy React-10k samples', () => {
+  const meta = {
+    samples_per_version: 1,
+    benchmark_run_times: 10,
+    benchmark_warmup_times: 2,
+  };
+  const rows = [
+    { version: 'Rspack 1.0.0', build_ms: 10, hmr_ms: 20, output_size_kb: 30 },
+  ];
+  const legacy = createMarkdownReport(createReportData(rows, meta));
+  const dashboard = createReportData(rows, { ...meta, case: 'react-dashboard' });
+
+  assert.match(legacy, /^# Rspack React-10k Benchmark Report/);
+  assert.equal(dashboard.meta.case, 'react-dashboard');
+  assert.equal(
+    createMarkdownReport(dashboard),
+    legacy.replace('React-10k', 'React Dashboard'),
+  );
+});

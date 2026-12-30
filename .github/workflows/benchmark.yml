@@ -12,6 +12,17 @@ on:
 
 jobs:
   benchmark:
+    name: Benchmark (${{ matrix.case }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: react-10k
+            artifacts: artifacts
+          - case: react-dashboard
+            artifacts: artifacts/react-dashboard
+    env:
+      CASE: ${{ matrix.case }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
@@ -42,8 +53,9 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: rspack-react-10k-benchmark-report
-          path: artifacts/**
+          name: rspack-${{ matrix.case }}-benchmark-report
+          path: ${{ matrix.artifacts }}/**
+          if-no-files-found: error
 
       - name: Append job summary
-        run: cat artifacts/report.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat "${{ matrix.artifacts }}/report.md" >> "$GITHUB_STEP_SUMMARY"
